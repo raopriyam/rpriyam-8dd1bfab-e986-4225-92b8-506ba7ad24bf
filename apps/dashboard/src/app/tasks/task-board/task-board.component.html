@@ -1,0 +1,106 @@
+<section class="task-shell">
+  <div class="task-header">
+    <div>
+      <p class="eyebrow">Task Command Center</p>
+      <h2>Organize priorities across your org</h2>
+      <p class="muted">Drag cards between lanes and keep your team aligned.</p>
+    </div>
+    <div class="filters">
+      <label>
+        <span>Status</span>
+        <select [formControl]="filters.controls.status">
+          <option value="">All</option>
+          <option value="TODO">To do</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </label>
+      <label>
+        <span>Category</span>
+        <input type="text" placeholder="Work" [formControl]="filters.controls.category" />
+      </label>
+      <div class="filter-actions">
+        <button type="button" (click)="loadTasks()">Apply</button>
+        <button type="button" class="ghost" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-grid">
+    <form class="task-form" [formGroup]="editor" (ngSubmit)="submitTask()">
+      <div class="form-head">
+        <h3>{{ editingTaskId ? 'Edit task' : 'Create task' }}</h3>
+        <p class="muted">Only Owners/Admins can create or edit tasks.</p>
+      </div>
+
+      <label>
+        <span>Title</span>
+        <input type="text" formControlName="title" placeholder="Draft quarterly plan" />
+      </label>
+
+      <label>
+        <span>Description</span>
+        <textarea rows="4" formControlName="description" placeholder="Add optional context"></textarea>
+      </label>
+
+      <label>
+        <span>Status</span>
+        <select formControlName="status">
+          <option value="TODO">To do</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Category</span>
+        <input type="text" formControlName="category" />
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="!canEdit">{{ editingTaskId ? 'Save changes' : 'Add task' }}</button>
+        <button type="button" class="ghost" (click)="cancelEdit()" *ngIf="editingTaskId">Cancel</button>
+      </div>
+    </form>
+
+    <div class="task-lanes" cdkDropListGroup>
+      <div class="lane" *ngFor="let status of statusOrder">
+        <div class="lane-header">
+          <h3>{{ statusLabels[status] }}</h3>
+          <span>{{ tasksByStatus[status].length }}</span>
+        </div>
+        <div
+          class="lane-body"
+          cdkDropList
+          [cdkDropListData]="tasksByStatus[status]"
+          (cdkDropListDropped)="drop($event, status)"
+        >
+          <div
+            class="task-card"
+            *ngFor="let task of tasksByStatus[status]; trackBy: trackTask"
+            cdkDrag
+            [cdkDragData]="task"
+          >
+            <div class="card-title">
+              <h4>{{ task.title }}</h4>
+              <span class="pill">{{ task.category }}</span>
+            </div>
+            <p>{{ task.description || 'No description yet.' }}</p>
+            <div class="card-meta">
+              <span>Updated {{ task.updatedAt | date: 'MMM d' }}</span>
+              <div class="card-actions" *ngIf="canEdit">
+                <button type="button" class="ghost" (click)="editTask(task)">Edit</button>
+                <button type="button" class="danger" (click)="deleteTask(task)">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div class="empty" *ngIf="tasksByStatus[status].length === 0">
+            <p>No tasks in this lane.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+</section>

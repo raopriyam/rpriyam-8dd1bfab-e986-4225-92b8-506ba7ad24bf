@@ -47,5 +47,8 @@ Thumbs.db
 .claude
 .playwright-mcp
 
+# Local env files
+apps/api/.env
+
 vite.config.*.timestamp*
 vitest.config.*.timestamp*

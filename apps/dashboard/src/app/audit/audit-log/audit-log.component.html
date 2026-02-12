@@ -1,0 +1,53 @@
+<section class="audit-shell">
+  <div class="audit-header">
+    <div>
+      <p class="eyebrow">Audit Timeline</p>
+      <h2>Security events and task changes</h2>
+      <p class="muted">Track who did what, and when.</p>
+    </div>
+    <form class="audit-filters" [formGroup]="filters" (ngSubmit)="loadLogs()">
+      <label>
+        <span>Action</span>
+        <input type="text" placeholder="TASK_UPDATE" formControlName="action" />
+      </label>
+      <label>
+        <span>Start</span>
+        <input type="date" formControlName="startDate" />
+      </label>
+      <label>
+        <span>End</span>
+        <input type="date" formControlName="endDate" />
+      </label>
+      <button type="submit">Filter</button>
+    </form>
+  </div>
+
+  <div class="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="audit-table" *ngIf="!errorMessage">
+    <div class="table-head">
+      <span>When</span>
+      <span>Action</span>
+      <span>User</span>
+      <span>Resource</span>
+      <span>Details</span>
+    </div>
+    <div class="table-row" *ngFor="let log of logs">
+      <span>{{ log.timestamp | date: 'MMM d, HH:mm' }}</span>
+      <span class="pill">{{ log.action }}</span>
+      <span>{{ log.user?.email || 'System' }}</span>
+      <span>{{ log.resource }}</span>
+      <span class="details-cell">
+        <span class="muted">{{ log.details | json }}</span>
+        <button
+          *ngIf="canDelete"
+          type="button"
+          class="danger"
+          (click)="deleteLog(log)"
+        >
+          Delete
+        </button>
+      </span>
+    </div>
+  </div>
+</section>

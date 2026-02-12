@@ -2,27 +2,28 @@
 
 <a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
-✨ A repository showcasing key [Nx](https://nx.dev) features for Angular monorepos ✨
+✨ A repository showcasing key [Nx](https://nx.dev) features for Angular monorepos ✨
+
 ## 📦 Project Overview
 
 This repository demonstrates a production-ready Angular monorepo with:
 
 - **2 Applications**
 
-  - `shop` - Angular e-commerce application with product listings and detail views
+  - `dashboard` - Angular e-commerce application with product listings and detail views
   - `api` - Backend API with Docker support serving product data
 
 - **6 Libraries**
 
   - `@org/feature-products` - Product listing feature (Angular)
   - `@org/feature-product-detail` - Product detail feature (Angular)
-  - `@org/data` - Data access layer for shop features
+  - `@org/data` - Data access layer for dashboard features
   - `@org/shared-ui` - Shared UI components
   - `@org/models` - Shared data models
   - `@org/products` - API product service library
 
 - **E2E Testing**
-  - `shop-e2e` - Playwright tests for the shop application
+  - `shop-e2e` - Playwright tests for the dashboard application
 
 ## 🚀 Quick Start
 
@@ -35,8 +36,8 @@ cd <your-repository-name>
 # (Note: You may need --legacy-peer-deps)
 npm install
 
-# Serve the Angular shop application (this will simultaneously serve the API backend)
-npx nx serve shop
+# Serve the Angular dashboard application (this will simultaneously serve the API backend)
+npx nx serve dashboard
 
 # ...or you can serve the API separately
 npx nx serve api
@@ -61,6 +62,180 @@ npx nx run-many -t lint test build e2e --parallel=3
 npx nx graph
 ```
 
+## ✅ Assessment README Requirements
+
+### Setup Instructions
+
+#### Backend (API)
+```bash
+npx nx serve api
+```
+
+#### Frontend (Dashboard)
+```bash
+npx nx serve dashboard
+```
+
+#### .env Configuration
+Create `apps/api/.env` based on `apps/api/.env.example`.
+
+```dotenv
+# Database
+DATABASE_PATH=./database.sqlite
+
+# JWT
+JWT_SECRET=change-me-in-production
+JWT_EXPIRATION=24h
+
+# Server
+PORT=3333
+NODE_ENV=development
+
+# CORS
+CORS_ORIGIN=http://localhost:4200
+```
+
+### Architecture Overview
+
+- **Nx monorepo layout:** `apps/` contains runnable applications (`api`, `dashboard`, `shop-e2e`), while `libs/` contains reusable feature and shared modules.
+- **Rationale:** Shared libraries reduce duplication and enable clear module boundaries; Nx targets make builds and tests consistent across apps.
+- **Shared libraries:**
+  - `libs/shared/models` for common DTOs/models.
+  - `libs/api/products` for API product services.
+  - `libs/shop/*` for legacy feature/data/shared UI libraries used by the dashboard.
+
+### Data Model Explanation
+
+**Schema (high level)**
+- **Organization**: two-level hierarchy (parent/child).
+- **Role**: Owner, Admin, Viewer.
+- **Permission**: resource + action mapped to a role.
+- **User**: belongs to an organization and role.
+- **Task**: belongs to an organization and created by a user.
+- **AuditLog**: action + resource + user context.
+
+**ERD (simplified)**
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ ORGANIZATION : parent
+  ORGANIZATION ||--o{ USER : has
+  ORGANIZATION ||--o{ TASK : owns
+  ROLE ||--o{ USER : assigns
+  ROLE ||--o{ PERMISSION : grants
+  USER ||--o{ TASK : creates
+  USER ||--o{ AUDIT_LOG : writes
+
+  ORGANIZATION {
+    uuid id
+    text name
+    uuid parentOrganizationId
+  }
+  ROLE {
+    uuid id
+    text name
+  }
+  PERMISSION {
+    uuid id
+    text resource
+    text action
+    uuid roleId
+  }
+  USER {
+    uuid id
+    text email
+    text password
+    uuid organizationId
+    uuid roleId
+  }
+  TASK {
+    uuid id
+    text title
+    text status
+    text category
+    uuid organizationId
+    uuid createdById
+  }
+  AUDIT_LOG {
+    uuid id
+    text action
+    text resource
+    uuid userId
+  }
+```
+
+### Access Control Implementation
+
+- **Role hierarchy:** `Owner > Admin > Viewer` with rank-based checks.
+- **Organization scope:** Owners can access parent/child orgs; Admin/Viewer stay within their org.
+- **JWT integration:** Login issues a JWT that includes `sub`, `organizationId`, and `roleName`. Guards use this payload to authorize requests.
+
+### API Documentation
+
+**Base URL:** `http://localhost:3333/api`
+
+**Auth**
+- `POST /auth/register`
+- `POST /auth/login`
+
+**Tasks**
+- `POST /tasks`
+- `GET /tasks`
+- `GET /tasks/:id`
+- `PUT /tasks/:id`
+- `DELETE /tasks/:id`
+
+**Audit Logs**
+- `GET /audit-log` (Owner/Admin)
+- `DELETE /audit-log/:id` (Owner)
+
+**Users**
+- `GET /users` (Owner/Admin)
+
+**Sample Request/Response**
+```bash
+# Login
+curl -X POST http://localhost:3333/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"owner@acme.com","password":"password123"}'
+```
+
+```json
+{
+  "accessToken": "<jwt>",
+  "user": {
+    "id": "<uuid>",
+    "email": "owner@acme.com",
+    "organizationId": "<uuid>",
+    "roleName": "Owner"
+  }
+}
+```
+
+```bash
+# Create task (Owner/Admin)
+curl -X POST http://localhost:3333/api/tasks \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <jwt>" \
+  -d '{"title":"API Task","status":"TODO","category":"Work"}'
+```
+
+```json
+{
+  "id": "<uuid>",
+  "title": "API Task",
+  "status": "TODO",
+  "category": "Work",
+  "organizationId": "<uuid>",
+  "createdById": "<uuid>"
+}
+```
+
+### Future Considerations
+
+- **Advanced role delegation:** allow Owners to grant scoped permissions per feature.
+- **Production-ready security:** JWT refresh tokens, CSRF protection, and RBAC caching.
+- **Scaling permission checks:** precomputed access maps and indexed queries for org scoping.
+
 ## ⭐ Featured Nx Capabilities
 
 This repository showcases several powerful Nx features:
@@ -71,6 +246,7 @@ Enforces architectural constraints using tags. Each project has specific depende
 
 - `scope:shared` - Can be used by all projects
 - `scope:shop` - Shop-specific libraries
+- `scope:dashboard` - Dashboard-specific application
 - `scope:api` - API-specific libraries
 - `type:feature` - Feature libraries
 - `type:data` - Data access libraries
@@ -83,7 +259,7 @@ Enforces architectural constraints using tags. Each project has specific depende
 npx nx graph
 
 # View a specific project's details
-npx nx show project shop --web
+npx nx show project dashboard --web
 ```
 
 [Learn more about module boundaries →](https://nx.dev/features/enforce-module-boundaries)
@@ -157,8 +333,8 @@ This feature helps maintain a healthy CI pipeline by automatically detecting and
 
 ```
 ├── apps/
-│   ├── shop/           [scope:shop]    - Angular e-commerce app
-│   ├── shop-e2e/                       - E2E tests for shop
+│   ├── dashboard/      [scope:dashboard] - Angular e-commerce app
+│   ├── shop-e2e/                       - E2E tests for dashboard
 │   └── api/            [scope:api]     - Backend API with Docker
 ├── libs/
 │   ├── shop/
@@ -181,7 +357,7 @@ This repository uses tags to enforce module boundaries:
 
 | Project            | Tags                         | Can Import From              |
 | ------------------ | ---------------------------- | ---------------------------- |
-| `shop`             | `scope:shop`                 | `scope:shop`, `scope:shared` |
+| `dashboard`        | `scope:dashboard`            | `scope:dashboard`, `scope:shared` |
 | `api`              | `scope:api`                  | `scope:api`, `scope:shared`  |
 | `feature-products` | `scope:shop`, `type:feature` | `scope:shop`, `scope:shared` |
 | `data`             | `scope:shop`, `type:data`    | `scope:shared`               |
@@ -193,12 +369,12 @@ This repository uses tags to enforce module boundaries:
 # Project exploration
 npx nx graph                                    # Interactive dependency graph
 npx nx list                                     # List installed plugins
-npx nx show project shop --web                 # View project details
+npx nx show project dashboard --web            # View project details
 
 # Development
-npx nx serve shop                              # Serve Angular app
+npx nx serve dashboard                         # Serve Angular app
 npx nx serve api                               # Serve backend API
-npx nx build shop                              # Build Angular app
+npx nx build dashboard                         # Build Angular app
 npx nx test data                               # Test a specific library
 npx nx lint feature-products                   # Lint a specific library
 

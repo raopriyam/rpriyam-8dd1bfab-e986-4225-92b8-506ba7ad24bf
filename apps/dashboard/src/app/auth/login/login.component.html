@@ -1,0 +1,52 @@
+<section class="login-shell">
+  <div class="login-card">
+    <div class="login-header">
+      <p class="eyebrow">Secure Tasks</p>
+      <h2 *ngIf="mode === 'login'">Sign in to your workspace</h2>
+      <h2 *ngIf="mode === 'signup'">Create your account</h2>
+      <p class="muted">
+        Use the seeded accounts to explore role-based access or sign up with an
+        @acme.com email.
+      </p>
+    </div>
+
+    <div class="mode-toggle">
+      <button type="button" [class.active]="mode === 'login'" (click)="switchMode('login')">
+        Sign in
+      </button>
+      <button type="button" [class.active]="mode === 'signup'" (click)="switchMode('signup')">
+        Sign up
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="owner@acme.com" />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input type="password" formControlName="password" placeholder="password123" />
+      </label>
+
+      <p class="hint" *ngIf="mode === 'signup'">
+        Password must be at least 8 characters, include letters and numbers.
+      </p>
+
+      <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <button type="submit" [disabled]="isSubmitting">
+        {{
+          isSubmitting
+            ? (mode === 'login' ? 'Signing in...' : 'Creating...')
+            : (mode === 'login' ? 'Sign in' : 'Create account')
+        }}
+      </button>
+    </form>
+
+    <div class="login-foot">
+      <p>Try: owner@acme.com, admin@acme.com, viewer@acme.com</p>
+    </div>
+  </div>
+</section>

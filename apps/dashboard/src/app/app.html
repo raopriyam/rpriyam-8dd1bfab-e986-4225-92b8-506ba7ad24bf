@@ -1,0 +1,44 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand">
+        <div class="brand-mark">ST</div>
+        <div>
+          <p class="brand-title">{{ title }}</p>
+          <p class="brand-subtitle">RBAC task management</p>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!isLoginRoute">
+        <nav class="app-nav" *ngIf="authService.user$ | async as user; else loggedOut">
+          <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+          <a
+            routerLink="/audit"
+            routerLinkActive="active"
+            *ngIf="authService.canViewAudit(user)"
+          >
+            Audit log
+          </a>
+          <button type="button" class="ghost" (click)="logout()">
+            Log out
+          </button>
+        </nav>
+
+        <ng-template #loggedOut>
+          <a class="login-link" routerLink="/login">Sign in</a>
+        </ng-template>
+      </ng-container>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="app-footer">
+    <div>
+      <p>Secure Task Management System</p>
+      <p>Angular + NestJS + SQLite</p>
+    </div>
+  </footer>
+</div>

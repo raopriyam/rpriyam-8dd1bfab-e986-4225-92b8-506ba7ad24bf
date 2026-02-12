@@ -1,0 +1,91 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.app-header {
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid rgba(30, 27, 22, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.app-header__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  color: white;
+  font-weight: 700;
+}
+
+.brand-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.brand-subtitle {
+  font-size: 0.8rem;
+  color: rgba(30, 27, 22, 0.6);
+}
+
+.app-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.app-nav a,
+.login-link {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+.app-nav a.active {
+  background: rgba(110, 168, 214, 0.2);
+}
+
+.app-nav .ghost {
+  border: 1px solid rgba(30, 27, 22, 0.2);
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px 24px 48px;
+}
+
+.app-footer {
+  padding: 24px;
+  text-align: center;
+  color: rgba(30, 27, 22, 0.6);
+}
